@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineAI - Talk to Movies Like Never Before</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           CSS VARIABLES & RESET
+           ============================================ */
+        :root {
+            --bg-primary: #0f0f14;
+            --bg-secondary: #1a1a24;
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --bg-glass-strong: rgba(255, 255, 255, 0.1);
+            
+            --accent-purple: #a855f7;
+            --accent-blue: #3b82f6;
+            --accent-pink: #ec4899;
+            --accent-cyan: #06b6d4;
+            
+            --gradient-primary: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            --gradient-secondary: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            --gradient-text: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4);
+            
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --shadow-glow: 0 0 40px rgba(168, 85, 247, 0.3);
+            --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.3);
+            
+            --transition-fast: 0.2s ease;
+            --transition-medium: 0.3s ease;
+            --transition-slow: 0.5s ease;
+            
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+            --border-radius-xl: 30px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+
+        /* ============================================
+           BACKGROUND PARTICLES
+           ============================================ */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-purple);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-delay: 0s; background: var(--accent-purple); }
+        .particle:nth-child(2) { left: 20%; animation-delay: 2s; background: var(--accent-blue); }
+        .particle:nth-child(3) { left: 30%; animation-delay: 4s; background: var(--accent-pink); }
+        .particle:nth-child(4) { left: 40%; animation-delay: 1s; background: var(--accent-cyan); }
+        .particle:nth-child(5) { left: 50%; animation-delay: 3s; background: var(--accent-purple); }
+        .particle:nth-child(6) { left: 60%; animation-delay: 5s; background: var(--accent-blue); }
+        .particle:nth-child(7) { left: 70%; animation-delay: 2.5s; background: var(--accent-pink); }
+        .particle:nth-child(8) { left: 80%; animation-delay: 4.5s; background: var(--accent-cyan); }
+        .particle:nth-child(9) { left: 90%; animation-delay: 1.5s; background: var(--accent-purple); }
+        .particle:nth-child(10) { left: 15%; animation-delay: 3.5s; background: var(--accent-blue); }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Background Glow Orbs */
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-purple);
+            top: -100px;
+            right: -100px;
+            animation: pulse-glow 8s infinite;
+        }
+
+        .glow-orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-blue);
+            bottom: -50px;
+            left: -50px;
+            animation: pulse-glow 10s infinite reverse;
+        }
+
+        .glow-orb-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--accent-pink);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: pulse-glow 12s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.4;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.6;
+            }
+        }
+
+        /* ============================================
+           NAVBAR
+           ============================================ */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 15, 20, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 1000;
+            transition: var(--transition-medium);
+        }
+
+        .navbar.scrolled {
+            padding: 0.8rem 2rem;
+            background: rgba(15, 15, 20, 0.95);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.5));
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-item {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: var(--transition-fast);
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: var(--transition-medium);
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-item:hover::after {
+            width: 100%;
+        }
+
+        .nav-icons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            color: var(--text-secondary);
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-glass-strong);
+            color: var(--text-primary);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+        }
+
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            border: 2px solid transparent;
+        }
+
+        .profile-avatar:hover {
+            border-color: var(--accent-purple);
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           HERO SECTION
+           ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-title .gradient-text {
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-shift 5s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradient-shift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           CHAT BOX
+           ============================================ */
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--gradient-primary);
+            opacity: 0.5;
+        }
+
+        .chat-messages {
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius-lg);
+            animation: message-fade-in 0.3s ease;
+            line-height: 1.5;
+        }
+
+        @keyframes message-fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--gradient-primary);
+            color: var(--text-primary);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: var(--bg-glass-strong);
+            border: 1px solid var(--border-glass);
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 1rem 1.5rem;
+            background: var(--bg-glass-strong);
+            border-radius: var(--border-radius-lg);
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+            animation: message-fade-in 0.3s ease;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing-bounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing-bounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: var(--bg-glass-strong);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-xl);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition-fast);
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: var(--transition-medium);
+        }
+
+        .send-btn:hover::before {
+            left: 100%;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);
+        }
+
+        .send-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .voice-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-glass-strong);
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+            color: var(--text-secondary);
+        }
+
+        .voice-btn:hover {
+            background: var(--accent-purple);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           EXAMPLE PROMPTS
+           ============================================ */
+        .example-prompts {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .prompt-chip {
+            padding: 0.8rem 1.5rem;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-xl);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-size: 0.9rem;
+        }
+
+        .prompt-chip:hover {
+            background: var(--bg-glass-strong);
+            border-color: var(--accent-purple);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(168, 85, 247, 0.3);
+        }
+
+        /* ============================================
+           MOVIE RESULTS SECTION
+           ============================================ */
+        .results-section {
+            padding: 4rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .movie-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition-medium);
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .movie-card.visible {
+            animation: card-slide-up 0.5s ease forwards;
+        }
+
+        @keyframes card-slide-up {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-purple);
+            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.3);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            transition: var(--transition-medium);
+        }
+
+        .movie-card:hover .movie-poster {
+            transform: scale(1.05);
+        }
+
+        .poster-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+            opacity: 0;
+            transition: var(--transition-medium);
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+        }
+
+        .view-details-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: var(--border-radius-md);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            transform: translateY(20px);
+        }
+
+        .movie-card:hover .view-details-btn {
+            transform: translateY(0);
+        }
+
+        .view-details-btn:hover {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+
+        .movie-info {
+            padding: 1.5rem;
+        }
+
+        .movie-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .rating-badge {
+            background: var(--gradient-secondary);
+            padding: 0.3rem 0.8rem;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .movie-year {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .ai-explanation {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .ai-label {
+            color: var(--accent-purple);
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.3rem;
+        }
+
+        /* ============================================
+           LOADING SKELETON
+           ============================================ */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-glass) 25%, var(--bg-glass-strong) 50%, var(--bg-glass) 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+        }
+
+        @keyframes skeleton-loading {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .skeleton-card {
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+        }
+
+        .skeleton-poster {
+            height: 400px;
+            width: 100%;
+        }
+
+        .skeleton-title {
+            height: 24px;
+            width: 70%;
+            margin: 1rem 1.5rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .skeleton-meta {
+            height: 20px;
+            width: 50%;
+            margin: 0 1.5rem 1rem;
+            border-radius: 4px;
+        }
+
+        .skeleton-text {
+            height: 16px;
+            width: 90%;
+            margin: 0 1.5rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* ============================================
+           MODAL
+           ============================================ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition-medium);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-lg);
+            max-width: 900px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: var(--transition-medium);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: var(--accent-pink);
+            transform: rotate(90deg);
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-primary);
+        }
+
+        .modal-poster {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .modal-meta {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-rating {
+            background: var(--gradient-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+        }
+
+        .modal-overview {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .modal-ai-section {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--border-radius-md);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .modal-ai-title {
+            color: var(--accent-purple);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-ai-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .chat-container {
+                padding: 1.5rem;
+            }
+
+            .chat-messages {
+                min-height: 250px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .example-prompts {
+                gap: 0.5rem;
+            }
+
+            .prompt-chip {
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-poster {
+                height: 300px;
+            }
+
+            .modal-title {
+                font-size: 1.8rem;
+            }
+
+            .modal-body {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .chat-input-container {
+                flex-wrap: wrap;
+            }
+
+            .chat-input {
+                width: 100%;
+            }
+
+            .send-btn, .voice-btn {
+                width: 45px;
+                height: 45px;
+            }
+        }
+
+        /* Cursor Glow Effect */
+        .cursor-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="particles-container">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="glow-orb glow-orb-3"></div>
+
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="logo">CineAI</div>
+        <div class="nav-links">
+            <a href="#" class="nav-item">Home</a>
+            <a href="#" class="nav-item">Discover</a>
+            <a href="#" class="nav-item">My List</a>
+            <a href="#" class="nav-item">About</a>
+        </div>
+        <div class="nav-icons">
+            <button class="icon-btn" aria-label="Search">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+            </button>
+            <div class="profile-avatar">U</div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1 class="hero-title">
+            Talk to Movies <br>
+            <span class="gradient-text">Like Never Before</span>
+        </h1>
+        <p class="hero-subtitle">
+            Describe your mood, favorite genres, or any movie you love. 
+            Our AI will understand and recommend the perfect films just for you.
+        </p>
+
+        <!-- Chat Box -->
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    Hey! I'm CineAI 🎬 Tell me what kind of movies you're in the mood for, or describe a film you love, and I'll find perfect recommendations for you!
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="chatInput" 
+                    placeholder="Describe your mood or movie..."
+                    autocomplete="off"
+                >
+                <button class="voice-btn" aria-label="Voice input">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                </button>
+                <button class="send-btn" id="sendBtn" aria-label="Send message">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Example Prompts -->
+        <div class="example-prompts">
+            <div class="prompt-chip" data-prompt="Mind-blowing sci-fi movies">🚀 Mind-blowing sci-fi</div>
+            <div class="prompt-chip" data-prompt="Sad but beautiful movies">💔 Sad but beautiful</div>
+            <div class="prompt-chip" data-prompt="Movies like Interstellar">🌌 Like Interstellar</div>
+            <div class="prompt-chip" data-prompt="Feel-good comedy movies">😄 Feel-good comedy</div>
+        </div>
+    </section>
+
+    <!-- Movie Results Section -->
+    <section class="results-section" id="resultsSection" style="display: none;">
+        <h2 class="section-title">Recommended For You</h2>
+        <div class="movies-grid" id="moviesGrid">
+            <!-- Movie cards will be inserted here -->
+        </div>
+    </section>
+
+    <!-- Movie Detail Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">
+                <svg viewBox="0 0 24 24">
+                    <path d="M18 6L6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+            <img class="modal-poster" id="modalPoster" src="" alt="Movie Poster">
+            <div class="modal-body">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-meta">
+                    <span class="modal-rating" id="modalRating"></span>
+                    <span class="movie-year" id="modalYear"></span>
+                    <span class="movie-year" id="modalGenre"></span>
+                </div>
+                <p class="modal-overview" id="modalOverview"></p>
+                <div class="modal-ai-section">
+                    <div class="modal-ai-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="23"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                        Why This Matches You
+                    </div>
+                    <p class="modal-ai-text" id="modalAiExplanation"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // MOVIE DATABASE (Mock Data)
+        // ============================================
+        const movieDatabase = [
+            {
+                id: 1,
+                title: "Interstellar",
+                year: "2014",
+                rating: "8.6",
+                genre: "Sci-Fi, Adventure",
+                poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+                overview: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.",
+                aiMatch: "This matches your interest in mind-bending science fiction with emotional depth. Like Interstellar, it explores complex scientific concepts while maintaining a powerful human story at its core."
+            },
+            {
+                id: 2,
+                title: "Arrival",
+                year: "2016",
+                rating: "7.9",
+                genre: "Sci-Fi, Drama",
+                poster: "https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y4PNPtRPyPJxd.jpg",
+                overview: "A linguist works with the military to communicate with alien lifeforms after twelve mysterious spacecraft appear around the world.",
+                aiMatch: "Perfect for someone who loves thought-provoking sci-fi. Arrival combines intelligent storytelling with stunning visuals and explores communication, time, and human connection."
+            },
+            {
+                id: 3,
+                title: "Blade Runner 2049",
+                year: "2017",
+                rating: "8.0",
+                genre: "Sci-Fi, Thriller",
+                poster: "https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
+                overview: "Young Blade Runner K's discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard.",
+                aiMatch: "If you appreciate visually stunning sci-fi with philosophical depth, this is a masterpiece. It explores identity, consciousness, and what it means to be human."
+            },
+            {
+                id: 4,
+                title: "The Shawshank Redemption",
+                year: "1994",
+                rating: "9.3",
+                genre: "Drama",
+                poster: "https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",
+                overview: "Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.",
+                aiMatch: "This timeless classic offers hope and beauty even in the darkest circumstances. Its powerful storytelling and emotional resonance make it unforgettable."
+            },
+            {
+                id: 5,
+                title: "Inception",
+                year: "2010",
+                rating: "8.8",
+                genre: "Sci-Fi, Action",
+                poster: "https://image.tmdb.org/t/p/w500/9gk7admal4ZLcnwnCSHMqjdZFCr.jpg",
+                overview: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea.",
+                aiMatch: "Mind-bending and visually spectacular, Inception challenges your perception of reality while delivering edge-of-your-seat action and emotional depth."
+            },
+            {
+                id: 6,
+                title: "La La Land",
+                year: "2016",
+                rating: "8.0",
+                genre: "Romance, Musical",
+                poster: "https://image.tmdb.org/t/p/w500/uDO8zWDhfWu7nxhJdqb0eBwI8xN.jpg",
+                overview: "While navigating their careers in Los Angeles, a pianist and an actress fall in love while attempting to reconcile their aspirations.",
+                aiMatch: "A beautiful blend of romance, music, and dreams. Perfect for when you want something uplifting yet emotionally complex with stunning cinematography."
+            },
+            {
+                id: 7,
+                title: "The Grand Budapest Hotel",
+                year: "2014",
+                rating: "8.1",
+                genre: "Comedy, Adventure",
+                poster: "https://image.tmdb.org/t/p/w500/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",
+                overview: "A writer encounters the owner of an aging high-class hotel, who tells him of his early years serving as a lobby boy.",
+                aiMatch: "Whimsical, visually stunning, and genuinely funny. Wes Anderson's unique style creates a feel-good experience with surprising depth and charm."
+            },
+            {
+                id: 8,
+                title: "Grave of the Fireflies",
+                year: "1988",
+                rating: "8.5",
+                genre: "Animation, Drama",
+                poster: "https://image.tmdb.org/t/p/w500/k9tv1rXZbOhH7eiCk378x61kNQ1.jpg",
+                overview: "A young boy and his little sister struggle to survive in Japan during World War II.",
+                aiMatch: "Profoundly moving and beautifully animated. This film captures both the tragedy of war and the beauty of human connection in an unforgettable way."
+            }
+        ];
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const resultsSection = document.getElementById('resultsSection');
+        const moviesGrid = document.getElementById('moviesGrid');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalClose = document.getElementById('modalClose');
+        const navbar = document.getElementById('navbar');
+        const cursorGlow = document.getElementById('cursorGlow');
+        const promptChips = document.querySelectorAll('.prompt-chip');
+
+        let isTyping = false;
+
+        // ============================================
+        // CURSOR GLOW EFFECT
+        // ============================================
+        document.addEventListener('mousemove', (e) => {
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top = e.clientY + 'px';
+        });
+
+        // ============================================
+        // NAVBAR SCROLL EFFECT
+        // ============================================
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // ============================================
+        // CHAT FUNCTIONALITY
+        // ============================================
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function getMovieRecommendations(query) {
+            // Simple keyword matching for demo purposes
+            const queryLower = query.toLowerCase();
+            let recommendations = [];
+
+            if (queryLower.includes('sci-fi') || queryLower.includes('interstellar') || queryLower.includes('mind')) {
+                recommendations = movieDatabase.filter(m => m.genre.includes('Sci-Fi'));
+            } else if (queryLower.includes('sad') || queryLower.includes('beautiful') || queryLower.includes('emotional')) {
+                recommendations = movieDatabase.filter(m => 
+                    m.title === 'Grave of the Fireflies' || 
+                    m.title === 'The Shawshank Redemption' ||
+                    m.title === 'La La Land'
+                );
+            } else if (queryLower.includes('comedy') || queryLower.includes('feel-good') || queryLower.includes('funny')) {
+                recommendations = movieDatabase.filter(m => m.genre.includes('Comedy'));
+            } else if (queryLower.includes('like') && queryLower.includes('interstellar')) {
+                recommendations = movieDatabase.filter(m => 
+                    m.title === 'Arrival' || 
+                    m.title === 'Blade Runner 2049' ||
+                    m.title === 'Inception'
+                );
+            } else {
+                // Random selection for generic queries
+                recommendations = movieDatabase.sort(() => 0.5 - Math.random()).slice(0, 4);
+            }
+
+            return recommendations.length > 0 ? recommendations : movieDatabase.slice(0, 4);
+        }
+
+        function displayMovies(movies) {
+            moviesGrid.innerHTML = '';
+            
+            movies.forEach((movie, index) => {
+                const card = document.createElement('div');
+                card.className = 'movie-card skeleton-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                // Show skeleton first
+                card.innerHTML = `
+                    <div class="skeleton skeleton-poster"></div>
+                    <div class="skeleton skeleton-title"></div>
+                    <div class="skeleton skeleton-meta"></div>
+                    <div class="skeleton skeleton-text"></div>
+                    <div class="skeleton skeleton-text"></div>
+                `;
+                
+                moviesGrid.appendChild(card);
+
+                // Load actual content after delay
+                setTimeout(() => {
+                    card.className = 'movie-card visible';
+                    card.innerHTML = `
+                        <div class="poster-container">
+                            <img class="movie-poster" src="${movie.poster}" alt="${movie.title}">
+                            <div class="movie-overlay">
+                                <button class="view-details-btn">View Details</button>
+                            </div>
+                        </div>
+                        <div class="movie-info">
+                            <h3 class="movie-title">${movie.title}</h3>
+                            <div class="movie-meta">
+                                <span class="rating-badge">⭐ ${movie.rating}</span>
+                                <span class="movie-year">${movie.year}</span>
+                            </div>
+                            <p class="ai-explanation">
+                                <span class="ai-label">✨ AI Match:</span>
+                                ${movie.aiMatch}
+                            </p>
+                        </div>
+                    `;
+
+                    // Add click event
+                    card.addEventListener('click', () => openModal(movie));
+                }, 500 + (index * 100));
+            });
+
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function handleChat() {
+            const query = chatInput.value.trim();
+            if (!query || isTyping) return;
+
+            // Add user message
+            addMessage(query, true);
+            chatInput.value = '';
+
+            // Show typing indicator
+            isTyping = true;
+            showTypingIndicator();
+
+            // Simulate AI response delay
+            await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
+
+            // Remove typing indicator
+            removeTypingIndicator();
+
+            // Get recommendations
+            const recommendations = getMovieRecommendations(query);
+
+            // Add AI response
+            const responseText = `Based on "${query}", I found some perfect matches for you! These films align with your preferences for ${recommendations[0].genre.toLowerCase()}. Check them out below! 🎬`;
+            addMessage(responseText, false);
+
+            // Display movie cards
+            displayMovies(recommendations);
+
+            isTyping = false;
+        }
+
+        // Event Listeners for Chat
+        sendBtn.addEventListener('click', handleChat);
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleChat();
+            }
+        });
+
+        // Example Prompt Chips
+        promptChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const prompt = chip.getAttribute('data-prompt');
+                chatInput.value = prompt;
+                handleChat();
+            });
+        });
+
+        // ============================================
+        // MODAL FUNCTIONALITY
+        // ============================================
+        function openModal(movie) {
+            document.getElementById('modalPoster').src = movie.poster;
+            document.getElementById('modalTitle').textContent = movie.title;
+            document.getElementById('modalRating').textContent = `⭐ ${movie.rating}`;
+            document.getElementById('modalYear').textContent = movie.year;
+            document.getElementById('modalGenre').textContent = movie.genre;
+            document.getElementById('modalOverview').textContent = movie.overview;
+            document.getElementById('modalAiExplanation').textContent = movie.aiMatch;
+
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        modalClose.addEventListener('click', closeModal);
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // ============================================
+        // VOICE BUTTON (UI Only)
+        // ============================================
+        const voiceBtn = document.querySelector('.voice-btn');
+        voiceBtn.addEventListener('click', () => {
+            voiceBtn.style.background = 'var(--accent-pink)';
+            voiceBtn.style.color = 'white';
+            
+            setTimeout(() => {
+                voiceBtn.style.background = '';
+                voiceBtn.style.color = '';
+                alert('Voice input would activate here! 🎤');
+            }, 500);
+        });
+
+        // ============================================
+        // INITIAL ANIMATION
+        // ============================================
+        window.addEventListener('load', () => {
+            // Fade in hero content
+            const heroContent = document.querySelector('.hero');
+            heroContent.style.opacity = '0';
+            heroContent.style.transition = 'opacity 0.8s ease';
+            
+            setTimeout(() => {
+                heroContent.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
