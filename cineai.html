@@ -1132,90 +1132,13 @@
 
     <script>
         // ============================================
-        // MOVIE DATABASE (Mock Data)
+        // API CONFIGURATION
         // ============================================
-        const movieDatabase = [
-            {
-                id: 1,
-                title: "Interstellar",
-                year: "2014",
-                rating: "8.6",
-                genre: "Sci-Fi, Adventure",
-                poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-                overview: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.",
-                aiMatch: "This matches your interest in mind-bending science fiction with emotional depth. Like Interstellar, it explores complex scientific concepts while maintaining a powerful human story at its core."
-            },
-            {
-                id: 2,
-                title: "Arrival",
-                year: "2016",
-                rating: "7.9",
-                genre: "Sci-Fi, Drama",
-                poster: "https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y4PNPtRPyPJxd.jpg",
-                overview: "A linguist works with the military to communicate with alien lifeforms after twelve mysterious spacecraft appear around the world.",
-                aiMatch: "Perfect for someone who loves thought-provoking sci-fi. Arrival combines intelligent storytelling with stunning visuals and explores communication, time, and human connection."
-            },
-            {
-                id: 3,
-                title: "Blade Runner 2049",
-                year: "2017",
-                rating: "8.0",
-                genre: "Sci-Fi, Thriller",
-                poster: "https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
-                overview: "Young Blade Runner K's discovery of a long-buried secret leads him to track down former Blade Runner Rick Deckard.",
-                aiMatch: "If you appreciate visually stunning sci-fi with philosophical depth, this is a masterpiece. It explores identity, consciousness, and what it means to be human."
-            },
-            {
-                id: 4,
-                title: "The Shawshank Redemption",
-                year: "1994",
-                rating: "9.3",
-                genre: "Drama",
-                poster: "https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",
-                overview: "Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.",
-                aiMatch: "This timeless classic offers hope and beauty even in the darkest circumstances. Its powerful storytelling and emotional resonance make it unforgettable."
-            },
-            {
-                id: 5,
-                title: "Inception",
-                year: "2010",
-                rating: "8.8",
-                genre: "Sci-Fi, Action",
-                poster: "https://image.tmdb.org/t/p/w500/9gk7admal4ZLcnwnCSHMqjdZFCr.jpg",
-                overview: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea.",
-                aiMatch: "Mind-bending and visually spectacular, Inception challenges your perception of reality while delivering edge-of-your-seat action and emotional depth."
-            },
-            {
-                id: 6,
-                title: "La La Land",
-                year: "2016",
-                rating: "8.0",
-                genre: "Romance, Musical",
-                poster: "https://image.tmdb.org/t/p/w500/uDO8zWDhfWu7nxhJdqb0eBwI8xN.jpg",
-                overview: "While navigating their careers in Los Angeles, a pianist and an actress fall in love while attempting to reconcile their aspirations.",
-                aiMatch: "A beautiful blend of romance, music, and dreams. Perfect for when you want something uplifting yet emotionally complex with stunning cinematography."
-            },
-            {
-                id: 7,
-                title: "The Grand Budapest Hotel",
-                year: "2014",
-                rating: "8.1",
-                genre: "Comedy, Adventure",
-                poster: "https://image.tmdb.org/t/p/w500/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",
-                overview: "A writer encounters the owner of an aging high-class hotel, who tells him of his early years serving as a lobby boy.",
-                aiMatch: "Whimsical, visually stunning, and genuinely funny. Wes Anderson's unique style creates a feel-good experience with surprising depth and charm."
-            },
-            {
-                id: 8,
-                title: "Grave of the Fireflies",
-                year: "1988",
-                rating: "8.5",
-                genre: "Animation, Drama",
-                poster: "https://image.tmdb.org/t/p/w500/k9tv1rXZbOhH7eiCk378x61kNQ1.jpg",
-                overview: "A young boy and his little sister struggle to survive in Japan during World War II.",
-                aiMatch: "Profoundly moving and beautifully animated. This film captures both the tragedy of war and the beauty of human connection in an unforgettable way."
-            }
-        ];
+        const OPENROUTER_API_KEY = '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';
+        const OPENROUTER_MODEL = 'qwen/qwen3-next-80b-a3b-instruct:free';
+        const TMDB_API_KEY = 'YOUR_TMDB_API_KEY_HERE'; // Replace with your actual TMDB API key
+        const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
+        const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
 
         // ============================================
         // DOM ELEMENTS
@@ -1283,33 +1206,123 @@
             }
         }
 
-        function getMovieRecommendations(query) {
-            // Simple keyword matching for demo purposes
-            const queryLower = query.toLowerCase();
-            let recommendations = [];
+        // ============================================
+        // TMDB API FUNCTIONS
+        // ============================================
+        async function searchTMDBMovies(query, count = 8) {
+            try {
+                const response = await fetch(`${TMDB_BASE_URL}/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&page=1`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    return data.results.slice(0, count).map(movie => ({
+                        id: movie.id,
+                        title: movie.title,
+                        year: movie.release_date ? movie.release_date.split('-')[0] : 'N/A',
+                        rating: movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A',
+                        genre: '', // Will be filled later
+                        poster: movie.poster_path ? `${TMDB_IMAGE_BASE}${movie.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster',
+                        overview: movie.overview || 'No overview available.',
+                        aiMatch: '' // Will be filled by AI
+                    }));
+                }
+                return [];
+            } catch (error) {
+                console.error('TMDB API Error:', error);
+                return [];
+            }
+        }
 
-            if (queryLower.includes('sci-fi') || queryLower.includes('interstellar') || queryLower.includes('mind')) {
-                recommendations = movieDatabase.filter(m => m.genre.includes('Sci-Fi'));
-            } else if (queryLower.includes('sad') || queryLower.includes('beautiful') || queryLower.includes('emotional')) {
-                recommendations = movieDatabase.filter(m => 
-                    m.title === 'Grave of the Fireflies' || 
-                    m.title === 'The Shawshank Redemption' ||
-                    m.title === 'La La Land'
-                );
-            } else if (queryLower.includes('comedy') || queryLower.includes('feel-good') || queryLower.includes('funny')) {
-                recommendations = movieDatabase.filter(m => m.genre.includes('Comedy'));
-            } else if (queryLower.includes('like') && queryLower.includes('interstellar')) {
-                recommendations = movieDatabase.filter(m => 
-                    m.title === 'Arrival' || 
-                    m.title === 'Blade Runner 2049' ||
-                    m.title === 'Inception'
-                );
-            } else {
-                // Random selection for generic queries
-                recommendations = movieDatabase.sort(() => 0.5 - Math.random()).slice(0, 4);
+        async function getMovieDetails(movieId) {
+            try {
+                const response = await fetch(`${TMDB_BASE_URL}/movie/${movieId}?api_key=${TMDB_API_KEY}`);
+                const data = await response.json();
+                
+                const genres = data.genres ? data.genres.map(g => g.name).join(', ') : 'Unknown';
+                return {
+                    genre: genres,
+                    overview: data.overview || 'No overview available.'
+                };
+            } catch (error) {
+                console.error('TMDB Details API Error:', error);
+                return { genre: 'Unknown', overview: 'No overview available.' };
+            }
+        }
+
+        // ============================================
+        // OPENROUTER AI FUNCTION
+        // ============================================
+        async function getAIRecommendation(userQuery, movies) {
+            const movieList = movies.map(m => `- ${m.title} (${m.year}): ${m.overview.substring(0, 100)}...`).join('\n');
+            
+            const prompt = `You are CineAI, a friendly and knowledgeable movie recommendation assistant. 
+The user said: "${userQuery}"
+Based on this query, here are some movies from TMDB:
+${movieList}
+
+Please provide a brief, personalized explanation (2-3 sentences) for why these movies match the user's preferences. 
+Be warm, engaging, and mention specific aspects like genre, themes, or emotional tone.
+Keep it under 100 words.`;
+
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                        'Content-Type': 'application/json',
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'CineAI'
+                    },
+                    body: JSON.stringify({
+                        model: OPENROUTER_MODEL,
+                        messages: [
+                            { role: 'system', content: 'You are CineAI, a helpful movie recommendation assistant.' },
+                            { role: 'user', content: prompt }
+                        ],
+                        max_tokens: 150
+                    })
+                });
+
+                const data = await response.json();
+                if (data.choices && data.choices.length > 0) {
+                    return data.choices[0].message.content.trim();
+                }
+                return 'These films perfectly match your preferences!';
+            } catch (error) {
+                console.error('OpenRouter AI Error:', error);
+                return 'These films are great matches for your request!';
+            }
+        }
+
+        // ============================================
+        // UPDATED MOVIE RECOMMENDATION FUNCTION
+        // ============================================
+        async function getMovieRecommendations(query) {
+            // Search TMDB for movies based on user query
+            const movies = await searchTMDBMovies(query, 8);
+            
+            if (movies.length === 0) {
+                // Fallback to a general popular movies search
+                return await searchTMDBMovies('popular', 8);
             }
 
-            return recommendations.length > 0 ? recommendations : movieDatabase.slice(0, 4);
+            // Get detailed genre information for each movie
+            const moviesWithDetails = await Promise.all(
+                movies.map(async (movie) => {
+                    const details = await getMovieDetails(movie.id);
+                    return { ...movie, genre: details.genre, overview: details.overview };
+                })
+            );
+
+            // Get AI-generated explanation
+            const aiExplanation = await getAIRecommendation(query, moviesWithDetails);
+            
+            // Add AI explanation to each movie
+            moviesWithDetails.forEach(movie => {
+                movie.aiMatch = aiExplanation;
+            });
+
+            return moviesWithDetails;
         }
 
         function displayMovies(movies) {
@@ -1375,21 +1388,25 @@
             isTyping = true;
             showTypingIndicator();
 
-            // Simulate AI response delay
-            await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
+            try {
+                // Get recommendations from TMDB and AI
+                const recommendations = await getMovieRecommendations(query);
 
-            // Remove typing indicator
-            removeTypingIndicator();
+                // Remove typing indicator
+                removeTypingIndicator();
 
-            // Get recommendations
-            const recommendations = getMovieRecommendations(query);
+                // Add AI response
+                const genreText = recommendations[0] && recommendations[0].genre ? recommendations[0].genre.toLowerCase() : 'these films';
+                const responseText = `Based on "${query}", I found some perfect matches for you! These films align with your preferences for ${genreText}. Check them out below! 🎬`;
+                addMessage(responseText, false);
 
-            // Add AI response
-            const responseText = `Based on "${query}", I found some perfect matches for you! These films align with your preferences for ${recommendations[0].genre.toLowerCase()}. Check them out below! 🎬`;
-            addMessage(responseText, false);
-
-            // Display movie cards
-            displayMovies(recommendations);
+                // Display movie cards
+                displayMovies(recommendations);
+            } catch (error) {
+                console.error('Error in handleChat:', error);
+                removeTypingIndicator();
+                addMessage('Sorry, something went wrong. Please check your API keys and try again.', false);
+            }
 
             isTyping = false;
         }
